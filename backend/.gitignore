@@ -19,6 +19,7 @@ target/
 *.iml
 *.ipr
 
+
 ### NetBeans ###
 /nbproject/private/
 /nbbuild/
@@ -35,3 +36,7 @@ build/
 ### DEV TEAM ###
 .env
 env.properties
+application-dev.properties
+
+### Julie.
+READMEJULIE.md
