@@ -11,6 +11,8 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
 
     List<Student> findByAccountId(Long accountId);
 
-    boolean existsByAccountIdAndRelationship(Long accountId, Relationship relationship);
+    boolean existsByAccountIdAndStudentType(Long accountId, StudentType studentType);
+
+    Optional<Student> findByAccountIdAndStudentType(Long accountId, StudentType studentType);
 
 }

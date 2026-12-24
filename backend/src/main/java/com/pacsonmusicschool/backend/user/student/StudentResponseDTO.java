@@ -4,8 +4,7 @@ public record StudentResponseDTO(
     Long id,
     String firstName,
     String lastName,
-    Relationship relationship,
-    AgeGroup ageGroup,
+    StudentType studentType,
     boolean active
 ) {
 }

@@ -1,7 +1,6 @@
 package com.pacsonmusicschool.backend.user.student;
 
-public enum AgeGroup {
+public enum StudentType {
     ADULT,
-    UNDER13,
-    TEENUPTO18
+    CHILD
 }

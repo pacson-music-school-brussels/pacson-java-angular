@@ -31,11 +31,7 @@ public class Student {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private Relationship relationship;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private AgeGroup ageGroup;
+    private StudentType studentType;
 
     @Column(nullable = false)
     private boolean active = true;
