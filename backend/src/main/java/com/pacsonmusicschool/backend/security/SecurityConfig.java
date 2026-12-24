@@ -44,7 +44,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public PasswordEncoder passwordEncoder(){
+    public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
@@ -59,32 +59,28 @@ public class SecurityConfig {
                         .requestMatchers("/swagger-ui/**").permitAll()
                         .requestMatchers("/v3/api-docs/**").permitAll()
 
-                        // TODO permissions are to be determined
-
                         // TODO remove when we will write secured endpoints
                         // You can uncomment this will authorise every request you test regardless
                         // what the other requestMatcher are suppose to do
-                       .requestMatchers("/api/v1/**").permitAll()
+                        .requestMatchers("/api/v1/**").permitAll()
                         // remove when we will write secured endpoints
 
                         // TBE
-                        .requestMatchers(HttpMethod.GET, "/api/v1/tbe").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/tbe").permitAll()
                         // AUTH
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/logout").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/refresh").permitAll()
 
                         // ACCOUNT
-                        .requestMatchers(HttpMethod.GET, "/api/v1/account").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/account/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/account").permitAll()
-                        .requestMatchers(HttpMethod.PUT, "/api/v1/account/**").permitAll()
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/account/**").permitAll()
-                )
-                .logout(logout-> logout
+                        .requestMatchers(HttpMethod.GET, "/api/v1/account").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/account/**").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/account").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/account/**").authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/account/**").authenticated())
+                .logout(logout -> logout
                         .logoutUrl("/api/v1/auth/logout")
-                        .logoutSuccessUrl("/api/v1/tbe")
-                )
+                        .logoutSuccessUrl("/api/v1/tbe"))
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(loggingFilter, JwtAuthenticationFilter.class)
                 .build();

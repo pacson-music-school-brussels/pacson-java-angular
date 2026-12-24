@@ -1,4 +1,4 @@
-package com.pacsonmusicschool.backend.auth;
+package com.pacsonmusicschool.backend.auth.refreshToken;
 
 import com.pacsonmusicschool.backend.user.account.Account;
 import jakarta.persistence.*;
@@ -17,8 +17,8 @@ public class RefreshToken {
     private Long id;
 
    @ManyToOne
-   @JoinColumn(name = "user_id", nullable = false)
-   private Account user;
+   @JoinColumn(name = "account_id", nullable = false)
+   private Account account;
 
    @Column(nullable = false, unique = true)
    private String token;

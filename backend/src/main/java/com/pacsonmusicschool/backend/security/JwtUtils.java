@@ -1,7 +1,7 @@
 package com.pacsonmusicschool.backend.security;
 
-import com.pacsonmusicschool.backend.auth.RefreshToken;
-import com.pacsonmusicschool.backend.auth.RefreshTokenRepository;
+import com.pacsonmusicschool.backend.auth.refreshToken.RefreshToken;
+import com.pacsonmusicschool.backend.auth.refreshToken.RefreshTokenRepository;
 import com.pacsonmusicschool.backend.user.account.Account;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
@@ -38,12 +38,12 @@ public class JwtUtils {
                .parseSignedClaims(token);
    }
 
-   public String generateAccessToken(Account user) {
-       return generateToken(user, accessExpiration);
+   public String generateAccessToken(Account account) {
+       return generateToken(account, accessExpiration);
    }
 
-   public String generateRefreshToken(Account user) {
-       return generateToken(user, refreshExpiration);
+   public String generateRefreshToken(Account account) {
+       return generateToken(account, refreshExpiration);
    }
 
    public boolean isValid(String token) {
@@ -61,9 +61,9 @@ public class JwtUtils {
        return Keys.hmacShaKeyFor(keyBites);
    }
 
-   private String generateToken(Account user, long expiration) {
-       Map<String, Object> claims = getClaims(user);
-       String subject = user.getEmail();
+   private String generateToken(Account account, long expiration) {
+       Map<String, Object> claims = getClaims(account);
+       String subject = account.getEmail();
 
        return Jwts.builder()
                .claims(claims)
@@ -74,19 +74,19 @@ public class JwtUtils {
                .compact();
    }
 
-   public void saveRefreshToken(Account user, String token) {
+   public void saveRefreshToken(Account account, String token) {
        RefreshToken refreshToken = new RefreshToken();
-       refreshToken.setUser(user);
+       refreshToken.setAccount(account);
        refreshToken.setToken(token);
        refreshToken.setExpiresAt(Instant.now().plusMillis(refreshExpiration)); // 7 jours
        refreshToken.setRevoked(false);
        refreshTokenRepository.save(refreshToken);
    }
 
-   private Map<String, Object> getClaims(Account user){
+   private Map<String, Object> getClaims(Account account){
        return Map.of(
-               "userId", user.getId(),
-               "role", user.getRole()
+               "accountId", account.getId(),
+               "role", account.getRole()
        );
    }
 }
