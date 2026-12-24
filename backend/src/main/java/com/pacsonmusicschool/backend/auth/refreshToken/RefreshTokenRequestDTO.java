@@ -1,4 +1,4 @@
-package com.pacsonmusicschool.backend.auth.DTOs;
+package com.pacsonmusicschool.backend.auth.refreshToken;
 
 import lombok.*;
 
@@ -7,6 +7,6 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class RefreshTokenRequest {
+public class RefreshTokenRequestDTO {
     private String refreshToken;
 }

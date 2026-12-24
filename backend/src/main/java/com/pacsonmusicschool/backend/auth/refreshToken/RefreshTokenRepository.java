@@ -1,4 +1,4 @@
-package com.pacsonmusicschool.backend.auth;
+package com.pacsonmusicschool.backend.auth.refreshToken;
 
 import com.pacsonmusicschool.backend.user.account.Account;
 import org.springframework.data.jpa.repository.JpaRepository;
