@@ -97,7 +97,7 @@ public class AccountController {
     }
 
     // PUT UPDATE ACCOUNT
-    @PutMapping("/update")
+    @PutMapping()
     public ResponseEntity<AccountBaseDTO> updateAccount(@Valid @RequestBody AccountRequestDTO accountDTO) {
         AccountBaseDTO newAccount = service.updateAccount(accountDTO);
         // ResponseEntity.created(...)  => HTTP status 201 Created
@@ -111,16 +111,17 @@ public class AccountController {
     /*
     Body to sent.
     {
-        "firstName": "Julie",
-            "lastName": "Dupont",
-            "email": "julie@test.com",
-            "telephone": "0612345678",
-            "role": "STUDENT",
+        "firstName": String,
+            "lastName": String,
+            "email": String,
+            "telephone": String,
+            "password": String,
+            "role": Role.STUDENT
             "privacyPolicyAcceptedAt": true,
             "privacyPolicyVersion": "1.0"
     }
     */
-    @PostMapping("/create")
+    @PostMapping()
     public ResponseEntity<AccountBaseDTO> createAccount(@Valid @RequestBody AccountRequestDTO accountDTO) {
         AccountBaseDTO newAccount = service.createAccount(accountDTO);
         // ResponseEntity.created(...)  => HTTP status 201 Created

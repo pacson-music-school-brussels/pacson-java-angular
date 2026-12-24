@@ -1,11 +1,18 @@
 package com.pacsonmusicschool.backend.user.account;
 
+import com.pacsonmusicschool.backend.common.exception.ConflictException;
 import com.pacsonmusicschool.backend.user.account.DTOs.AccountBaseDTO;
 import com.pacsonmusicschool.backend.user.account.DTOs.AccountRequestDTO;
 import com.pacsonmusicschool.backend.common.exception.builder.ErrorCode;
 import com.pacsonmusicschool.backend.common.exception.NotFoundException;
+import com.pacsonmusicschool.backend.user.student.*;
+import org.aspectj.asm.internal.Relationship;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 
 import java.time.Instant;
 import java.util.List;
@@ -15,11 +22,15 @@ import java.util.stream.Collectors;
 public class AccountService {
 
     private final AccountRepository repo;
+    private final StudentService studentService;
     private final AccountMapper mapper;
+    private final PasswordEncoder encoder;
 
-    public AccountService(AccountRepository repo, AccountMapper mapper) {
+    public AccountService(AccountRepository repo, AccountMapper mapper, StudentService studentService, PasswordEncoder encoder) {
         this.repo = repo;
         this.mapper = mapper;
+        this.studentService = studentService;
+        this.encoder = encoder;
     }
 
     // UTILITY METHODS.
@@ -107,25 +118,69 @@ public class AccountService {
         return mapper.toResponseDTO(account);
     }
 
+    // CREATE ACCOUNT (object)
+    @Transactional
+    public AccountBaseDTO createAccount(AccountRequestDTO accountDTO) {
+        // Account.
+        /*
+          this.firstName = firstName;
+        this.lastName = lastName;
+        this.telephone = telephone;
+        this.password: password not hashed,
+        this.email = email;
+        this.role = role;
+        */
+        Role role = this.parseRole(accountDTO.getRole());
+        String pwd = encoder.encode(accountDTO.getPassword());
+        Account account = new Account(
+                accountDTO.getFirstName(),
+                accountDTO.getLastName(),
+                accountDTO.getTelephone(),
+                accountDTO.getEmail(),
+                role);
+        account.setPassword(pwd);
+        account.setActive(false);
+        // == Privacy == //
+        // Boolean PrivacyPolicyAcceptedAt.
+        if (accountDTO.getPrivacyPolicyAcceptedAt()) {
+            account.setPrivacyPolicyAcceptedAt(Instant.now());
+            // TODO Implement Privacy Policy Version logic.
+            account.setPrivacyPolicyVersion("1");
+        }
+
+        try {
+            // saveAndFlush forces an immediate INSERT to the DB and retrieves the generated id before calling createStudent.
+            Account accountSaved = repo.saveAndFlush(account);
+            // Create a student if type == STUDENT
+            if (accountSaved.getRole() == Role.STUDENT) {
+                studentService.createAdultFor(accountSaved);
+                return mapper.toResponseDTO(accountSaved);
+            }
+            // TODO Create a teacher id type == TEACHER
+            return mapper.toResponseDTO(accountSaved);
+        } catch (DataIntegrityViolationException e) {
+            throw new DataIntegrityViolationException(e.getMessage());
+        }
+    }
 
     // UPDATE ACCOUNT (object)
     /*{
-  "firstName": "Julie",
-  "lastName": "Dupont",
-  "telephone": "0612345678",
-  "email": "julie@test.com",
-  "role": "STUDENT",
-  "active": true,
-  "anonymizedAt": null,
-  "createdAt": "2026-12-21T12:09:55.560442Z",
-  "emailVerifiedAt": null,
-  "id": 1,
-  "lastLoginAt": null,
-  "privacyPolicyAcceptedAt": "2026-12-21T12:09:55.456832Z",
-  "privacyPolicyVersion": "1",
-  "updatedAt": "2026-12-21T15:19:51.576152Z"
-}
-*/
+          "firstName": "Julie",
+          "lastName": "Dupont",
+          "telephone": "0612345678",
+          "profileUrl": "lqsnflesn",
+          "email": "julie@test.com",
+          "role": "STUDENT",
+          "active": true,
+          "anonymizedAt": null,
+          "createdAt": "2026-12-21T12:09:55.560442Z",
+          "emailVerifiedAt": null,
+          "id": 1,
+          "lastLoginAt": null,
+          "privacyPolicyAcceptedAt": "2026-12-21T12:09:55.456832Z",
+          "privacyPolicyVersion": "1",
+          "updatedAt": "2026-12-21T15:19:51.576152Z"
+    }*/
     public AccountBaseDTO updateAccount(AccountRequestDTO accountDTO) {
         Long _id = accountDTO.getId();
         if (_id == null) {
@@ -143,34 +198,4 @@ public class AccountService {
         }
     }
 
-
-    // CREATE ACCOUNT (object)
-    public AccountBaseDTO createAccount(AccountRequestDTO accountDTO) {
-        // Account.
-        /*
-          this.firstName = firstName;
-        this.lastName = lastName;
-        this.telephone = telephone;
-        this.email = email;
-        this.role = role;
-        */
-        Role role = this.parseRole(accountDTO.getRole());
-        Account account = new Account(
-                accountDTO.getFirstName(),
-                accountDTO.getLastName(),
-                accountDTO.getTelephone(),
-                accountDTO.getEmail(),
-                role);
-        account.setActive(false);
-        // == Privacy == //
-        // Boolean PrivacyPolicyAcceptedAt.
-        if (accountDTO.getPrivacyPolicyAcceptedAt()) {
-            account.setPrivacyPolicyAcceptedAt(Instant.now());
-            // TODO Implement Privacy Policy Version logic.
-            account.setPrivacyPolicyVersion("1");
-        }
-
-        Account accountSaved = repo.save(account);
-        return mapper.toResponseDTO(accountSaved);
-    }
 }
