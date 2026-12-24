@@ -1,7 +1,6 @@
 package com.pacsonmusicschool.backend.user.student;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -82,8 +81,13 @@ public class StudentService {
             throw new BusinessRuleException(ErrorCode.STUDENT_ADULT_NAME_FROM_ACCOUNT,
                     "An adult student's name comes from the account. Update the account instead.");
         }
-        student.setFirstName(request.firstName());
-        student.setLastName(request.lastName());
+
+        if (request.firstName() != null) {
+            student.setFirstName(request.firstName());
+        }
+        if (request.lastName() != null) {
+            student.setLastName(request.lastName());
+        }
         return studentMapper.toDTO(student);
     }
 

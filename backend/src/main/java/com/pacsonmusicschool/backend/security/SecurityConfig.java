@@ -64,7 +64,7 @@ public class SecurityConfig {
                         // TODO remove when we will write secured endpoints
                         // You can uncoment this will authorise every request you test regardless
                         // what the other requestMatcher are suppose to do
-//                        .requestMatchers("/api/v1/**").permitAll()
+                       .requestMatchers("/api/v1/**").permitAll()
                         // remove when we will write secured endpoints
 
                         // TBE
