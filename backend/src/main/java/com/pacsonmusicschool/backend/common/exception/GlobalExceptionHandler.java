@@ -51,6 +51,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return build(HttpStatus.UNAUTHORIZED, ex);
     }
 
+    @ExceptionHandler(BadTokenException.class)
+    public ProblemDetail handleBadTokenException(BadTokenException ex) {
+        log.warn("BadTokenException: {}", ex.getMessage());
+        return build(HttpStatus.UNAUTHORIZED, ex);
+    }
+
     private ProblemDetail build(HttpStatus status, ApiException ex) {
     log.warn("{} {}: {}", status.value(), ex.getErrorCode(), ex.getMessage());
     ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, ex.getMessage());

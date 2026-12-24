@@ -2,6 +2,7 @@ package com.pacsonmusicschool.backend.auth;
 
 import com.pacsonmusicschool.backend.auth.DTOs.LoginRequestDTO;
 import com.pacsonmusicschool.backend.auth.DTOs.LoginResponseDTO;
+import com.pacsonmusicschool.backend.auth.DTOs.RefreshTokenRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -17,11 +18,11 @@ public class AuthController {
 
    private final AuthService authService;
 
-//    @PostMapping("/refresh")
-//    public ResponseEntity<LoginResponseDTO> refreshAccessToken(@RequestBody RefreshTokenRequest refreshTokenRequest) {
-//        LoginResponseDTO response = authService.refreshAccessToken(refreshTokenRequest.getRefreshToken());
-//        return ResponseEntity.ok(response);
-//    }
+   @PostMapping("/refresh")
+   public ResponseEntity<LoginResponseDTO> refreshAccessToken(@RequestBody RefreshTokenRequest refreshTokenRequest) {
+       LoginResponseDTO response = authService.refreshAccessToken(refreshTokenRequest.getRefreshToken());
+       return ResponseEntity.ok(response);
+   }
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponseDTO> login(@Valid @RequestBody LoginRequestDTO loginRequestDTO) {
@@ -29,9 +30,9 @@ public class AuthController {
         return ResponseEntity.ok(response);
     }
 
-//    @PostMapping("/logout")
-//    public ResponseEntity<String> logout(@RequestBody RefreshTokenRequest refreshTokenRequest) {
-//        authService.revokeByToken(refreshTokenRequest.getRefreshToken());
-//        return ResponseEntity.ok("Logout successfull");
-//    }
+   @PostMapping("/logout")
+   public ResponseEntity<String> logout(@RequestBody RefreshTokenRequest refreshTokenRequest) {
+       authService.revokeByToken(refreshTokenRequest.getRefreshToken());
+       return ResponseEntity.ok("Logout successfull");
+   }
 }
