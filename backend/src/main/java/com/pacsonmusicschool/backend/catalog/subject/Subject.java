@@ -14,6 +14,11 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class Subject {
 
+    public Subject(String name, String description ){
+        this.name = name;
+        this.description = description;
+    }
+
     // PRIMARY KEY
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -22,7 +27,7 @@ public class Subject {
 
     // NAME (varchar(100), NOT NULL)
     @NotBlank(message="Name is required")
-    @Column(name="name", nullable=false, length=100)
+    @Column(name="name", nullable=false, unique = true, length=100)
     private String name;
 
     // DESCRIPTION (varchar(100), NOT NULL)
@@ -30,13 +35,13 @@ public class Subject {
     private String description;
 
     // REQUIRED ROOM
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "required_room")
+    private Room requiredRoom;
 
-
-
-    public Subject(String name, String description){
-        this.name = name;
-        this.description = description;
-    }
+    // ACTIVE
+    @Column(name="active", nullable = false)
+    private Boolean active=true;
 }
 /*
 subject

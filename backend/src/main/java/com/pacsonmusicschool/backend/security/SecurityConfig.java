@@ -80,6 +80,17 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/account").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/api/v1/account/**").permitAll()
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/account/**").permitAll()
+
+                        // SUBJECT
+                        .requestMatchers(HttpMethod.GET, "/api/v1/subject").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/subject/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/subject").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/subject/**").permitAll()
+                        // ROOM
+                        .requestMatchers(HttpMethod.GET, "/api/v1/room").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/room/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/room").permitAll()
+
                 )
                 .logout(logout-> logout
                         .logoutUrl("/api/v1/auth/logout")

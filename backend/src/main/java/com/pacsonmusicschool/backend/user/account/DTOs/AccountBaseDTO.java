@@ -1,5 +1,4 @@
 package com.pacsonmusicschool.backend.user.account.DTOs;
-import com.pacsonmusicschool.backend.user.account.Role;
 import lombok.Data;
 
 import java.time.Instant;
