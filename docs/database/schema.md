@@ -2,7 +2,7 @@
 
 Purpose: facts about every table, column, rule and relation. The reasons behind decisions are in `docs/adr/`. Booking and money flows are in `docs/business-rules.md`.
 
-Last updated: 2026-12-23. Status: design only, no SQL yet. Diagrams are in Figma (crow's foot notation). 19 tables. `verification_code` is deferred to Phase 2 and is not part of this design.
+Last updated: 2026-12-28. Status: design only, no SQL yet. Diagrams are in Figma (crow's foot notation). 19 tables. `verification_code` is deferred to Phase 2 and is not part of this design.
 
 Lines marked **[PENDING]** are proposed and not yet confirmed by the team.
 
@@ -18,6 +18,7 @@ Lines marked **[PENDING]** are proposed and not yet confirmed by the team.
 - Stripe ids are text (`varchar(255)`), not `long`.
 - Rows with money or history are never deleted. People are anonymised (personal data replaced) instead.
 - Where a rule lives: the database enforces what is invalid by definition (keys, uniqueness, single-row CHECKs, exclusion constraints). The service enforces rules that depend on settings, time or other rows (notice periods, refund windows, unlock). Rules that two requests could break at the same moment also need a lock or a unique constraint.
+- In this page, N = `themes_per_subject` and M = `lessons_per_theme` (both in `school_setting`, 4 and 4 for now).
 
 ## The layers
 
@@ -146,10 +147,13 @@ RULES
 RULES
 
 - Unique (setting_key).
-- Values are whole numbers: minutes, hours, days, months, and prices in cents. Range checks (for example `slot_step_minutes > 0`) are in the service.
+- Values are whole numbers: minutes, hours, days, months, counts, and prices in cents. Range checks (for example `slot_step_minutes > 0`) are in the service.
 - A Java startup seeder inserts the keys that are missing. It never overwrites an existing value. An unknown or missing key stops the application at startup.
-- Keys: slot_step_minutes, booking_min_notice_hours, hold_minutes, consultation_duration_minutes, group_duration_minutes, cancel_hours_consultation, theme_refund_days_before_first_lesson, voucher_validity_months, consultation_price_cents, theme_price_cents, theme_bundle_price_cents.
-- Seeded values: slot_step_minutes = 15, consultation_duration_minutes = 60, group_duration_minutes = 90, theme_price_cents = 18500, theme_bundle_price_cents = 65500, booking_min_notice_hours = 48, cancel_hours_consultation = 48, theme_refund_days_before_first_lesson = 7, hold_minutes = about 15. consultation_price_cents and voucher_validity_months: UNKNOWN.
+- Keys: slot_step_minutes, booking_min_notice_hours, hold_minutes, consultation_duration_minutes, group_duration_minutes, cancel_hours_consultation, theme_refund_days_before_first_lesson, voucher_validity_months, consultation_price_cents, theme_price_cents, theme_bundle_price_cents, themes_per_subject, lessons_per_theme.
+- Seeded values: slot_step_minutes = 15, consultation_duration_minutes = 60, group_duration_minutes = 90, theme_price_cents = 18500, theme_bundle_price_cents = 65500, themes_per_subject = 4, lessons_per_theme = 4, booking_min_notice_hours = 48, cancel_hours_consultation = 48, theme_refund_days_before_first_lesson = 7, hold_minutes = about 15. consultation_price_cents and voucher_validity_months: UNKNOWN.
+- `themes_per_subject` (N) and `lessons_per_theme` (M) must be >= 1 (checked in the service).
+- A new value of N or M applies only to subjects and runs created afterwards. Existing subjects, themes, runs and sessions keep the count they were created with. Example: Steffi sets `lessons_per_theme` = 5. Piano run 14 (created with 4 lessons) stays at 4. A run created tomorrow gets 5 sessions.
+- `theme_bundle_price_cents` is the price of a bundle (N different themes). It is not recalculated when `themes_per_subject` changes: the admin changes both together (two audit_log rows, SETTING_CHANGE and PRICE_CHANGE).
 - Every change writes an audit_log row (PRICE_CHANGE for prices, SETTING_CHANGE for the rest).
 - Prices are settings, not columns on subject or theme. Every payment keeps the amounts actually charged.
 
@@ -209,14 +213,14 @@ RULES
 RELATION
 
 - `room 0..1 ---- 0..N subject`. A subject requires one room or none (any room).
-- `subject 1 ---- 4 theme`. Four themes, checked in the service.
+- `subject 1 ---- 1..N theme`. N = `themes_per_subject` (4 for now), checked in the service.
 - `subject 1 ---- 1..N teacher_subject`. At least one teacher, exactly one of them PRIMARY (checked in the service).
 - `subject 1 ---- 0..N session`. Every session belongs to one subject.
 
 RULES
 
 - Unique (name).
-- A subject is created complete: its four themes and its PRIMARY teacher are saved in the same transaction. There are no draft subjects without a teacher.
+- A subject is created complete: its N themes (`themes_per_subject`) and its PRIMARY teacher are saved in the same transaction. There are no draft subjects without a teacher.
 - A subject is never deleted. Sessions, enrollments and payments refer to it through `session.subject_id`, and the database refuses to delete a subject that has sessions. To hide a subject from booking, the admin sets `active = false`.
 - Service: an ACTIVE subject must have exactly one PRIMARY teacher in teacher_subject.
 - Service: a subject cannot be deactivated while it has future sessions that are not CANCELED. The admin cancels the runs first **[PENDING]**.
@@ -230,20 +234,20 @@ RULES
 
 - PK id (long, NOT NULL)
 - FK subject_id (long, NOT NULL)
-- position (int, NOT NULL, 1-4)
+- position (int, NOT NULL, >= 1)
 - name (varchar(100), NOT NULL)
 - description (text, nullable)
 - active (boolean, NOT NULL, default true)
 
 RELATION
 
-- `subject 1 ---- 4 theme`. Every theme belongs to one subject.
+- `subject 1 ---- 1..N theme`. Every theme belongs to one subject. N = `themes_per_subject`.
 - `theme 1 ---- 0..N theme_run`. A theme has many editions over time.
 
 RULES
 
-- Unique (subject_id, position). CHECK position between 1 and 4. The unique also serves as the index on `subject_id`.
-- "Exactly four themes per subject" is checked in the service.
+- Unique (subject_id, position). CHECK position >= 1. The unique also serves as the index on `subject_id`.
+- "Exactly `themes_per_subject` themes per subject, with positions 1 to N" is checked in the service when the subject is created. The upper limit is not a database CHECK, because N is a setting.
 - A theme belongs to the subject, not to a teacher. A new primary teacher teaches the existing themes.
 - Admin edits write audit_log (THEME_UPDATE).
 - Example: Piano (subject 1) has themes 1 to 4. Theme 2 has a run in January (run 14) and again in May (run 22).
@@ -345,17 +349,17 @@ RULES
 RELATION
 
 - `theme 1 ---- 0..N theme_run`. A run is one edition of a theme.
-- `theme_run 0..1 ---- 4 session`. Four GROUP_LESSON sessions, one per lesson number. A first consultation has no run.
+- `theme_run 0..1 ---- 1..N session`. M = `lessons_per_theme` (4 for now) GROUP_LESSON sessions, one per lesson number. A first consultation has no run.
 
 RULES
 
 - CHECK min_students >= 1. CHECK max_students >= min_students when set.
 - `max_students` is nullable: NULL means no limit, and the capacity check is skipped. There is no room capacity column, so the admin is responsible for setting a number that fits the room.
-- A run has no dates. Its dates are its 4 sessions.
+- A run has no dates. Its dates are its M sessions (`lessons_per_theme`).
 - Status flow: OPEN, then CONFIRMED, then RUNNING, then COMPLETED. CANCELED is possible from OPEN or CONFIRMED.
 - CONFIRMED is set automatically when the number of BOOKED enrollments on lesson 1 reaches `min_students`. The count ignores PENDING_PAYMENT holds. The service does this right after confirming a booking, inside the same transaction and under the lock on the `theme_run` row.
 - The admin can also set CONFIRMED by hand when a run goes ahead with fewer students, as an exception. This writes audit_log (RUN_CONFIRMED_OVERRIDE).
-- RUNNING is set when lesson 1 starts, and COMPLETED after lesson 4 ends, by a job.
+- RUNNING is set when lesson 1 starts, and COMPLETED after the last lesson (lesson M) ends, by a job.
 - A CONFIRMED run stays CONFIRMED when students cancel and the count falls below `min_students`. The service then notifies the admin once, when the count crosses below `min_students`, and the admin decides: let the run go on, or cancel it. The channel (an email, or a flag on the admin screen) is **[PENDING]**.
 - An OPEN run that has not reached `min_students` by the deadline is the admin's decision: cancel it, or confirm it by exception.
 - The status does not decide refunds. Refunds use the number of days in `school_setting`.
@@ -370,7 +374,7 @@ RULES
 - FK subject_id (long, NOT NULL)
 - FK room_id (long, NOT NULL)
 - FK theme_run_id (long, nullable)
-- lesson_number (int, nullable, 1-4, NULL for a first consultation)
+- lesson_number (int, nullable, >= 1, NULL for a first consultation)
 - session_type (varchar(20), NOT NULL, GROUP_LESSON/FIRST_CONSULTATION)
 - starts_at (TIMESTAMPTZ, NOT NULL)
 - ends_at (TIMESTAMPTZ, NOT NULL)
@@ -381,19 +385,19 @@ RULES
 RELATION
 
 - `teacher 1 ---- 0..N session`, `subject 1 ---- 0..N session`, `room 1 ---- 0..N session`.
-- `theme_run 0..1 ---- 4 session`. A first consultation has no run.
+- `theme_run 0..1 ---- 1..N session`. M = `lessons_per_theme`. A first consultation has no run.
 - `session 1 ---- 0..N enrollment`. A first consultation has one seat, a group lesson has many.
 
 RULES
 
 - Unique (theme_run_id, lesson_number). Rows with NULL never clash, so first consultations are free.
-- CHECK ends_at > starts_at. CHECK lesson_number between 1 and 4 when set.
+- CHECK ends_at > starts_at. CHECK lesson_number >= 1 when set. The upper limit is not a database CHECK, because M is a setting.
 - CHECK session_type in (GROUP_LESSON, FIRST_CONSULTATION). CHECK status in (SCHEDULED, COMPLETED, CANCELED).
 - CHECK GROUP_LESSON requires theme_run_id and lesson_number NOT NULL. FIRST_CONSULTATION requires both NULL.
 - Exclusion constraints (extension `btree_gist`, created by hand once), ignoring rows with status CANCELED (`WHERE status <> 'CANCELED'`): teacher_id + tstzrange(starts_at, ends_at), and room_id + tstzrange(starts_at, ends_at). They make a double booking of a teacher or a room impossible.
 - Indexes: (teacher_id, starts_at), (subject_id). The unique already serves lookups by theme_run_id. Room and teacher ranges are covered by the exclusion constraints.
 - Service: the teacher must teach the subject (`existsByTeacherIdAndSubjectId` on teacher_subject).
-- Service: a GROUP_LESSON's subject = the subject of the run's theme, and its teacher = the subject's PRIMARY at creation. A run has exactly four lessons, in date order.
+- Service: a GROUP_LESSON's subject = the subject of the run's theme, and its teacher = the subject's PRIMARY at creation. A run has exactly `lessons_per_theme` lessons, numbered 1 to M, in date order.
 - Service: a FIRST_CONSULTATION is created at booking, inside the booking transaction, with the subject's PRIMARY and `consultation_duration_minutes`. It has one seat: at most one non-CANCELED enrollment. If the booking is canceled or the hold expires, the session is set to CANCELED and the slot is free again.
 - Service: room = `subject.required_room_id` if set, otherwise the first free ACTIVE room by `room.priority`.
 - Service: the duration is read from school_setting when the session is created (`group_duration_minutes` or `consultation_duration_minutes`) and stored in `ends_at`.
@@ -417,7 +421,7 @@ RULES
 RELATION
 
 - `session 1 ---- 0..N enrollment`, `student 1 ---- 0..N enrollment`.
-- `payment 0..1 ---- 0..N enrollment`. A first consultation has one row, a theme four, a bundle sixteen, all on the same payment. Admin bookings and bookings before Phase 3 have no payment.
+- `payment 0..1 ---- 0..N enrollment`. A first consultation has one row, a theme M rows (`lessons_per_theme`, 4 now), a bundle N x M rows (16 now), all on the same payment. Admin bookings and bookings before Phase 3 have no payment.
 - `enrollment 1 ---- 0..1 consultation_review`.
 
 RULES
@@ -426,7 +430,7 @@ RULES
 - CHECK hold_expires_at NOT NULL when status = PENDING_PAYMENT. CHECK canceled_at NOT NULL when status = CANCELED.
 - CHECK payment_id NOT NULL when status = PENDING_PAYMENT.
 - Besides the admin, nothing is booked without payment. `payment_id` is NULL only for admin bookings and for bookings created before payments exist (Phase 3).
-- One row per student per session: 1 for a first consultation, 4 for a theme, 16 for a bundle. The rows of one payment are created, confirmed and canceled in one transaction.
+- One row per student per session: 1 for a first consultation, M for a theme, N x M for a bundle (4 and 16 now). The rows of one payment are created, confirmed and canceled in one transaction.
 - No student can have two non-CANCELED enrollments on overlapping sessions. The check is per student, not per account: a parent can have a lesson while a child has another. The calendar hides busy times for the chosen student. The booking repeats the check under a lock on the student row.
 - A deactivated student cannot be booked.
 - Refund is all or nothing: cancelling a booking cancels all rows with the same `payment_id` and refunds the payment. Cancelling an enrollment with no payment creates no refund. Partial refunds exist only as an admin override, as a voucher, with an audit_log row.
@@ -485,13 +489,13 @@ RELATION
 
 - `account 1 ---- 0..N payment`. The payer is the account, not the student. Marc pays for Lea.
 - `voucher 0..1 ---- 0..N payment`. A payment uses at most one voucher.
-- `payment 0..1 ---- 0..N enrollment`. A payment buys at least one enrollment row: 1 for a first consultation, 4 for a theme, 16 for a bundle.
+- `payment 0..1 ---- 0..N enrollment`. A payment buys at least one enrollment row: 1 for a first consultation, M for a theme, N x M for a bundle (4 and 16 now).
 - `payment 1 ---- 0..N refund`.
 
 RULES
 
 - Unique (stripe_checkout_session_id). Unique (stripe_payment_intent_id). Stripe ids are text, not `long`.
-- CHECK payment_type in (CONSULTATION, THEME, THEME_BUNDLE). A THEME payment covers 1 theme, a THEME_BUNDLE covers 4 different themes (service check).
+- CHECK payment_type in (CONSULTATION, THEME, THEME_BUNDLE). A THEME payment covers 1 theme, a THEME_BUNDLE covers N different themes (`themes_per_subject`, service check).
 - CHECK status in (PENDING, PAID, FAILED, EXPIRED, PARTIALLY_REFUNDED, REFUNDED).
 - CHECK status in (PAID, PARTIALLY_REFUNDED, REFUNDED) requires paid_at NOT NULL.
 - CHECK `voucher_id IS NULL` if and only if `voucher_discount_cents = 0`.
