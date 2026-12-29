@@ -35,8 +35,7 @@ public class TeacherService {
             throw new ConflictException(ErrorCode.TEACHER_ALREADY_EXISTS, "This account already has a teacher profile");
         }
 
-        Teacher teacher = new Teacher();
-        teacher.setAccount(account);
+        Teacher teacher = new Teacher(account);
         teacher.setBio(request.bio());
         return teacherMapper.toDTO(teacherRepository.save(teacher));
     }
