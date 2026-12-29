@@ -7,6 +7,8 @@ import com.pacsonmusicschool.backend.user.account.DTOs.AccountRequestDTO;
 import com.pacsonmusicschool.backend.common.exception.builder.ErrorCode;
 import com.pacsonmusicschool.backend.common.exception.NotFoundException;
 import com.pacsonmusicschool.backend.user.student.*;
+import com.pacsonmusicschool.backend.user.teacher.DTOs.CreateTeacherRequestDTO;
+import com.pacsonmusicschool.backend.user.teacher.TeacherService;
 import org.aspectj.asm.internal.Relationship;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -24,13 +26,15 @@ public class AccountService {
 
     private final AccountRepository repo;
     private final StudentService studentService;
+    private final TeacherService teacherService;
     private final AccountMapper mapper;
     private final PasswordEncoder encoder;
 
-    public AccountService(AccountRepository repo, AccountMapper mapper, StudentService studentService, PasswordEncoder encoder) {
+    public AccountService(AccountRepository repo, AccountMapper mapper, StudentService studentService, TeacherService teacherService, PasswordEncoder encoder) {
         this.repo = repo;
         this.mapper = mapper;
         this.studentService = studentService;
+        this.teacherService = teacherService;
         this.encoder = encoder;
     }
 
@@ -144,7 +148,7 @@ public class AccountService {
                 accountDTO.getEmail(),
                 role);
         account.setPassword(pwd);
-        account.setActive(false);
+        account.setActive(role == Role.TEACHER);
         // == Privacy == //
         // Boolean PrivacyPolicyAcceptedAt.
         if (accountDTO.getPrivacyPolicyAcceptedAt()) {
@@ -163,7 +167,12 @@ public class AccountService {
                 studentService.createAdultFor(accountSaved);
                 return mapper.toResponseDTO(accountSaved);
             }
-            // TODO Create a teacher id type == TEACHER
+            // Create a teacher if type == TEACHER
+            if (accountSaved.getRole() == Role.TEACHER) {
+                CreateTeacherRequestDTO teacher = new CreateTeacherRequestDTO(accountSaved.getId(), "No bio for the moment");
+                teacherService.createTeacher(teacher);
+                return mapper.toResponseDTO(accountSaved);
+            }
             return mapper.toResponseDTO(accountSaved);
         } catch (DataIntegrityViolationException e) {
             throw new DataIntegrityViolationException(e.getMessage());
