@@ -1,5 +1,8 @@
 package com.pacsonmusicschool.backend.policy.schoolsetting;
 
+import com.pacsonmusicschool.backend.common.exception.NotFoundException;
+import com.pacsonmusicschool.backend.common.exception.builder.ErrorCode;
+
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
@@ -22,5 +25,15 @@ public enum SchoolSettingKey {
     private final String key;
     private final int defaultValue;
     private final String description;
+
+    //Compares the string input with the field in the enum
+    public static SchoolSettingKey fromKey(String key) {
+    for (SchoolSettingKey k : values()) {
+        if (k.getKey().equals(key)) {
+            return k;
+        }
+    }
+    throw new NotFoundException(ErrorCode.SCHOOL_SETTING_NOT_FOUND, "Unknown setting: " + key);
+}
 
 }
