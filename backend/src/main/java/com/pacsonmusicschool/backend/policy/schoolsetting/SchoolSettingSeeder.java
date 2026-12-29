@@ -19,7 +19,6 @@ import lombok.extern.slf4j.Slf4j;
 public class SchoolSettingSeeder implements ApplicationRunner {
 
     private final SchoolSettingRepository schoolSettingRepository;
-    private final SchoolSettingService schoolSettingService;
 
 
     @Override
@@ -61,7 +60,5 @@ public class SchoolSettingSeeder implements ApplicationRunner {
 
         log.info("School Setting Seeded: {} inserted, {} already present", inserted, SchoolSettingKey.values().length - inserted);
         
-        log.info("TEMP hold_minutes = {}", schoolSettingService.getValue(SchoolSettingKey.HOLD_MINUTES));
-        }
-
     }
+}
