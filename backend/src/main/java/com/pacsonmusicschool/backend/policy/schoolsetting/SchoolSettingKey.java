@@ -6,8 +6,8 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public enum SchoolSettingKey {
-    SLOT_STEP_MINUTES("slot_step_minutes", 15, "Minutes between two bookable start times (15 gives 14:00, 14:15, 14:30)"),
-    CONSULTATION_DURATION_MINUTES("consultation_duration_minutes", 60, "Length of a first consultation, in minutes"),
+
+    CONSULTATION_DURATION_MINUTES("consultation_duration_minutes", 60, "Fixed at 60. Hourly availability rows depend on it. Do not change."),
     GROUP_DURATION_MINUTES("group_duration_minutes", 90, "Length of a group lesson, in minutes"),
     BOOKING_MIN_NOTICE_HOURS("booking_min_notice_hours", 48, "Minimum hours between booking and the start of a first consultation"),
     HOLD_MINUTES("hold_minutes", 15, "Minutes a slot or seat is held while the student pays"),
@@ -19,11 +19,8 @@ public enum SchoolSettingKey {
     THEME_BUNDLE_PRICE_CENTS("theme_bundle_price_cents", 65500, "Price of a bundle (all themes of one subject), in cents"),
     CONSULTATION_PRICE_CENTS("consultation_price_cents", 6000, "Price of first consultation in cents");
 
-
-
     private final String key;
     private final int defaultValue;
     private final String description;
-
 
 }

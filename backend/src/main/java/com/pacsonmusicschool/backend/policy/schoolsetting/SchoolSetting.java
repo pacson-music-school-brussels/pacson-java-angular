@@ -47,6 +47,7 @@ public class SchoolSetting {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "updated_by_account_id")
-    private Account updated_by_account_id;
+    private Account updatedBy;
+    
 
 }
