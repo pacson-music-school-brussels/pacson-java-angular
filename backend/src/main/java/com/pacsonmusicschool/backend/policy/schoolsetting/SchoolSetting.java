@@ -4,6 +4,8 @@ import java.time.Instant;
 
 import org.hibernate.annotations.UpdateTimestamp;
 
+import com.pacsonmusicschool.backend.user.account.Account;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -44,7 +46,7 @@ public class SchoolSetting {
     private Instant updatedAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "update_by_account_id")
-    private Long updated_by_account_id;
-    
+    @JoinColumn(name = "updated_by_account_id")
+    private Account updated_by_account_id;
+
 }
