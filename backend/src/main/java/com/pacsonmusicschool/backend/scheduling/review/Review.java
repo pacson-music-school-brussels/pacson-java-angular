@@ -22,7 +22,6 @@ public class Review {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name="id")
     private Long id;
-
     // FK ENROLLMENT
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name="enrollment_id" ,nullable = false, unique = true)
@@ -42,17 +41,18 @@ public class Review {
     @Column(name="created_at", nullable = false)
     private Instant createdAt = Instant.now();
 
-    public Review(Teacher teacher, Enrollment enrollment){
+    public Review(Teacher teacher, Enrollment enrollment, String body){
         this.teacher = teacher;
         this.enrollment = enrollment;
+        this.body = body;
     }
 }
 
 /*
     consultation_review
     PK id (int, NOT NULL)
-    FK session_student_id (int, NOT NULL, unique)
-    FK teacher_id (int, NOT NULL, the author)
+    FK Enrollment (Long, NOT NULL, unique)
+    FK teacher_id (Long, NOT NULL, the author)
     review_text (text, NOT NULL)
     created_at (TIMESTAMPTZ, NOT NULL)
     RULES
