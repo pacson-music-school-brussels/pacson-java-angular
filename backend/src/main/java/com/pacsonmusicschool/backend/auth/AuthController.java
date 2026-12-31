@@ -33,7 +33,7 @@ public class AuthController {
 
     @PostMapping("/logout")
     public ResponseEntity<String> logout(@RequestBody RefreshTokenRequestDTO refreshTokenRequest) {
-        authService.revokeByToken(refreshTokenRequest.getRefreshToken());
-        return ResponseEntity.ok("Logout successfull");
+        authService.logout(refreshTokenRequest.getRefreshToken());
+        return ResponseEntity.ok("Logout successful");
     }
 }
