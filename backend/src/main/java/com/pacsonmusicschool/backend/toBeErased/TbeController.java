@@ -28,21 +28,19 @@ public class TbeController {
 
     // MATCHING REQUEST MAPPERS
     @GetMapping
-    public List<Tbe> tbe() {
-        return tbeService.findAll();
+    public List<AccountBaseDTO> tbe() {
+        return accountService.findAllAccounts();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<AccountBaseDTO> findAccountById(@PathVariable Long id) {
-        AccountBaseDTO account = accountService.findAccountById(id);
-        return ResponseEntity.ok().body(account);
+    public AccountBaseDTO findAccountById(@PathVariable Long id) {
+        return accountService.findAccountById(id);
     }
 
     @GetMapping("/me")
-    public ResponseEntity<Account> getAccount(@AuthenticationPrincipal Account account) {
-        return ResponseEntity.ok(account);
+    public Account getAccount(@AuthenticationPrincipal Account account) {
+        return account;
     }
-
 
     @GetMapping("/insert")
     public List<Tbe> insert() {

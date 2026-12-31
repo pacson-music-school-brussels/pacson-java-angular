@@ -1,5 +1,6 @@
 package com.pacsonmusicschool.backend.security;
 
+import com.pacsonmusicschool.backend.security.filters.AuthRateLimitFilter;
 import com.pacsonmusicschool.backend.security.filters.JwtAuthenticationFilter;
 import com.pacsonmusicschool.backend.security.filters.LoggingFilter;
 import lombok.RequiredArgsConstructor;
@@ -25,8 +26,10 @@ import java.util.List;
 @EnableWebSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
+
     private final JwtAuthenticationFilter jwtFilter;
     private final LoggingFilter loggingFilter;
+    private final AuthRateLimitFilter authRateLimitFilter;
 
     @Value("${app.corsconfig.url}")
     private String corsConfigURL;
@@ -37,7 +40,8 @@ public class SecurityConfig {
         configuration.setAllowedOrigins(List.of(corsConfigURL));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
-        configuration.setAllowCredentials(true);
+        // Bearer-token auth only: no cookies are used, so credentials must not be allowed.
+        configuration.setAllowCredentials(false);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;
@@ -65,15 +69,15 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/**").permitAll()
                         // remove when we will write secured endpoints
 
+                        // AUTH
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/logout").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/refresh").permitAll()
+
                         // TBE
                         .requestMatchers(HttpMethod.GET, "/api/v1/tbe").hasAuthority("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/tbe/me").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/tbe/{id}").hasAuthority("ADMIN")
-
-                        // AUTH
-                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/logout").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/refresh").permitAll()
 
                         // ACCOUNT
                         .requestMatchers(HttpMethod.GET, "/api/v1/account").hasAuthority("ADMIN")
@@ -81,10 +85,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/account/{id}").hasAuthority("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/account/active").hasAuthority("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/account/inactive").hasAuthority("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api/v1/account").hasAuthority("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/v1/account/{id}").hasAuthority("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/account/{id}").hasAuthority("ADMIN")
-                        .requestMatchers(HttpMethod.PATCH, "/api/v1/account/{id}").hasAuthority("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/account").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/account/{id}").authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/account/{id}").authenticated()
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/account/{id}").authenticated()
 
                         // SUBJECT
                         .requestMatchers(HttpMethod.GET, "/api/v1/subject").permitAll()
@@ -99,12 +103,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/room").permitAll()
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/room").permitAll()
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/room/**").permitAll()
-                )
-                .logout(logout -> logout
-                        .logoutUrl("/api/v1/auth/logout")
-                        .logoutSuccessUrl("/api/v1/tbe")) 
+
+                        // Everything else requires authentication.
+                        .anyRequest().authenticated())
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(loggingFilter, JwtAuthenticationFilter.class)
+                .addFilterBefore(authRateLimitFilter, JwtAuthenticationFilter.class)
                 .build();
     }
 }

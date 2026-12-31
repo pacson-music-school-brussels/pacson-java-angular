@@ -39,35 +39,13 @@ CREATE TABLE IF NOT EXISTS account (
 );
 
 INSERT INTO account (email, email_verified_at, first_name, last_name, password, telephone, profile_url, role, active, created_at, updated_at, last_login_at, anonymized_at, privacy_policy_accepted_at, privacy_policy_version)
-VALUES ('emma.dupont@student.edu', NOW() - INTERVAL '30 days', 'Emma', 'Dupont', '$2a$12$AbfHtUf1X2p6urZu9MgTkuTTA2RhoruJGOY26lqOBa8NZ.2DypbaK', '+32470112233', 'https://cdn.example.com/u/emma.jpg', 'STUDENT', true, NOW() - INTERVAL '30 days', NOW() - INTERVAL '5 days', NOW() - INTERVAL '2 days', NULL, NOW() - INTERVAL '30 days', 'v1.0');
+VALUES ('student@test.com', NOW() - INTERVAL '30 days', 'Emma', 'Dupont', '$2a$12$YSeMx2oq7KYqKROy1p.28.wLhNKTWS.jaA05.rR7CuZmfm2FL5eUK', '+32470112233', 'https://cdn.example.com/u/emma.jpg', 'STUDENT', true, NOW() - INTERVAL '30 days', NOW() - INTERVAL '5 days', NOW() - INTERVAL '2 days', NULL, NOW() - INTERVAL '30 days', 'v1.0');
 
 INSERT INTO account (email, email_verified_at, first_name, last_name, password, telephone, profile_url, role, active, created_at, updated_at, last_login_at, anonymized_at, privacy_policy_accepted_at, privacy_policy_version)
-VALUES ('lucas.bernard@school.edu', NOW() - INTERVAL '60 days', 'Lucas', 'Bernard', '$2a$12$AbfHtUf1X2p6urZu9MgTkuTTA2RhoruJGOY26lqOBa8NZ.2DypbaK', '+32470112234', NULL, 'TEACHER', true, NOW() - INTERVAL '60 days', NOW() - INTERVAL '10 days', NOW() - INTERVAL '1 day', NULL, NOW() - INTERVAL '60 days', 'v1.0');
+VALUES ('teacher@test.com', NOW() - INTERVAL '60 days', 'Lucas', 'Bernard', '$2a$12$Kx1gT6OFFlZyenyKHfUdYuv1Say6TAzv8fvLmBJ74.MHznv6KuDIy', '+32470112234', NULL, 'TEACHER', true, NOW() - INTERVAL '60 days', NOW() - INTERVAL '10 days', NOW() - INTERVAL '1 day', NULL, NOW() - INTERVAL '60 days', 'v1.0');
 
 INSERT INTO account (email, email_verified_at, first_name, last_name, password, telephone, profile_url, role, active, created_at, updated_at, last_login_at, anonymized_at, privacy_policy_accepted_at, privacy_policy_version)
-VALUES ('admin@school.edu', NOW() - INTERVAL '365 days', 'Sophie', 'Martin', '$2a$12$AbfHtUf1X2p6urZu9MgTkuTTA2RhoruJGOY26lqOBa8NZ.2DypbaK', '+32470112235', 'https://cdn.example.com/u/sophie.jpg', 'ADMIN', true, NOW() - INTERVAL '365 days', NOW() - INTERVAL '1 day', NOW() - INTERVAL '3 hours', NULL, NOW() - INTERVAL '365 days', 'v1.0');
-
-INSERT INTO account (email, email_verified_at, first_name, last_name, password, telephone, profile_url, role, active, created_at, updated_at, last_login_at, anonymized_at, privacy_policy_accepted_at, privacy_policy_version)
-VALUES ('chloe.petit@student.edu', NULL, 'Chloé', 'Petit', '$2a$12$AbfHtUf1X2p6urZu9MgTkuTTA2RhoruJGOY26lqOBa8NZ.2DypbaK', '+32470112236', NULL, 'STUDENT', false, NOW() - INTERVAL '2 days', NOW() - INTERVAL '2 days', NULL, NULL, NULL, NULL);
-
-INSERT INTO account (email, email_verified_at, first_name, last_name, password, telephone, profile_url, role, active, created_at, updated_at, last_login_at, anonymized_at, privacy_policy_accepted_at, privacy_policy_version)
-VALUES ('thomas.leroy@school.edu', NOW() - INTERVAL '90 days', 'Thomas', 'Leroy', '$2a$12$AbfHtUf1X2p6urZu9MgTkuTTA2RhoruJGOY26lqOBa8NZ.2DypbaK', '+32470112237', NULL, 'TEACHER', true, NOW() - INTERVAL '90 days', NOW() - INTERVAL '15 days', NOW() - INTERVAL '10 days', NULL, NOW() - INTERVAL '90 days', 'v2.0');
-
-INSERT INTO account (email, email_verified_at, first_name, last_name, password, telephone, profile_url, role, active, created_at, updated_at, last_login_at, anonymized_at, privacy_policy_accepted_at, privacy_policy_version)
-VALUES ('lina.moreau@student.edu', NOW() - INTERVAL '10 days', 'Lina', 'Moreau', '$2a$12$AbfHtUf1X2p6urZu9MgTkuTTA2RhoruJGOY26lqOBa8NZ.2DypbaK', '+32470112238', 'https://cdn.example.com/u/lina.jpg', 'STUDENT', true, NOW() - INTERVAL '10 days', NOW() - INTERVAL '10 days', NOW() - INTERVAL '4 hours', NULL, NOW() - INTERVAL '10 days', 'v1.0');
-
-INSERT INTO account (email, email_verified_at, first_name, last_name, password, telephone, profile_url, role, active, created_at, updated_at, last_login_at, anonymized_at, privacy_policy_accepted_at, privacy_policy_version)
-VALUES ('hugo.garcia@old.edu', NOW() - INTERVAL '400 days', 'Hugo', 'Garcia', '$2a$12$AbfHtUf1X2p6urZu9MgTkuTTA2RhoruJGOY26lqOBa8NZ.2DypbaK', '+32470112239', NULL, 'STUDENT', false, NOW() - INTERVAL '400 days', NOW() - INTERVAL '50 days', NOW() - INTERVAL '60 days', NOW() - INTERVAL '50 days', NOW() - INTERVAL '400 days', 'v1.0');
-
-INSERT INTO account (email, email_verified_at, first_name, last_name, password, telephone, profile_url, role, active, created_at, updated_at, last_login_at, anonymized_at, privacy_policy_accepted_at, privacy_policy_version)
-VALUES ('lea.dubois@school.edu', NOW() - INTERVAL '20 days', 'Léa', 'Dubois', '$2a$12$AbfHtUf1X2p6urZu9MgTkuTTA2RhoruJGOY26lqOBa8NZ.2DypbaK', '+32470112240', NULL, 'TEACHER', true, NOW() - INTERVAL '20 days', NOW() - INTERVAL '3 days', NOW() - INTERVAL '30 minutes', NULL, NOW() - INTERVAL '20 days', 'v2.0');
-
-INSERT INTO account (email, email_verified_at, first_name, last_name, password, telephone, profile_url, role, active, created_at, updated_at, last_login_at, anonymized_at, privacy_policy_accepted_at, privacy_policy_version)
-VALUES ('nathan.roche@student.edu', NOW() - INTERVAL '7 days', 'Nathan', 'Roche', '$2a$12$AbfHtUf1X2p6urZu9MgTkuTTA2RhoruJGOY26lqOBa8NZ.2DypbaK', '+32470112241', 'https://cdn.example.com/u/nathan.jpg', 'STUDENT', true, NOW() - INTERVAL '7 days', NOW() - INTERVAL '7 days', NOW() - INTERVAL '1 day', NULL, NOW() - INTERVAL '7 days', 'v1.0');
-
-INSERT INTO account (email, email_verified_at, first_name, last_name, password, telephone, profile_url, role, active, created_at, updated_at, last_login_at, anonymized_at, privacy_policy_accepted_at, privacy_policy_version)
-VALUES ('camille.fontaine@school.edu', NOW() - INTERVAL '200 days', 'Camille', 'Fontaine', '$2a$12$AbfHtUf1X2p6urZu9MgTkuTTA2RhoruJGOY26lqOBa8NZ.2DypbaK', '+32470112242', NULL, 'ADMIN', true, NOW() - INTERVAL '200 days', NOW() - INTERVAL '8 days', NOW() - INTERVAL '6 hours', NULL, NOW() - INTERVAL '200 days', 'v2.0');
-
+VALUES ('admin@test.com', NOW() - INTERVAL '365 days', 'Sophie', 'Martin', '$2a$12$prjG.pkVzTK8trkql2qFGeNPTzfGWiNtKmhSpSGreTdiIp6foNfBm', '+32470112235', 'https://cdn.example.com/u/sophie.jpg', 'ADMIN', true, NOW() - INTERVAL '365 days', NOW() - INTERVAL '1 day', NOW() - INTERVAL '3 hours', NULL, NOW() - INTERVAL '365 days', 'v1.0');
 
 -- -- Resynchronise la séquence après l'insertion d'IDs explicites
 -- SELECT setval(pg_get_serial_sequence('tbe', 'id'), COALESCE((SELECT MAX(id) FROM tbe), 1));

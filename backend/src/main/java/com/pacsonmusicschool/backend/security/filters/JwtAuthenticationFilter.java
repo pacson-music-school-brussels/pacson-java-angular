@@ -1,8 +1,10 @@
 package com.pacsonmusicschool.backend.security.filters;
 
+import com.pacsonmusicschool.backend.common.exception.BadTokenException;
 import com.pacsonmusicschool.backend.security.JwtUtils;
 import com.pacsonmusicschool.backend.user.account.Account;
 import com.pacsonmusicschool.backend.user.account.AccountRepository;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -20,10 +22,18 @@ import java.util.List;
 
 @Component
 @RequiredArgsConstructor
-public class JwtAuthenticationFilter extends OncePerRequestFilter { // implements Filter
+public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtUtils jwtUtils;
     private final AccountRepository accountRepository;
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        // Auth endpoints handle their own tokens (login, logout, refresh):
+        // no Bearer token parsing here, so an expired access token can never
+        // break the refresh flow.
+        return request.getRequestURI().startsWith("/api/v1/auth/");
+    }
 
     @Override
     public void doFilterInternal(
@@ -32,37 +42,34 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter { // implement
             @NonNull FilterChain filterChain
     ) throws ServletException, IOException {
 
-        if (
-                request.getRequestURI().equals("/api/v1/auth/login") ||
-                request.getRequestURI().equals("/api/v1/auth/logout")
-        ) {
-            filterChain.doFilter(request, response);
-            return;
-        }
-
-        // public void doFilter(ServletRequest req, ServletResponse response,  FilterChain chain) throws ServletException, IOException {
-        // HttpServletRequest request = (HttpServletRequest) req;
         String header = request.getHeader("Authorization");
 
-        if(header != null && header.startsWith("Bearer ")) {
+        if (header != null && header.startsWith("Bearer ")) {
             String token = header.substring(7);
-
-            if(jwtUtils.isValid(token)) {
-                String email = jwtUtils.getSubject(token);
-                Account account = accountRepository.findByEmail(email).orElse(null);
-                if(account != null) {
-                    SimpleGrantedAuthority authority = new SimpleGrantedAuthority(account.getRole().name());
-
-                    UsernamePasswordAuthenticationToken authenticationToken
-                            = new UsernamePasswordAuthenticationToken(
-                            account,
-                            null,
-                            List.of(authority)
-                    );
-                    SecurityContextHolder.getContext().setAuthentication(authenticationToken);
+            try {
+                if (JwtUtils.TYPE_ACCESS.equals(jwtUtils.getTokenType(token))) {
+                    String email = jwtUtils.getSubject(token);
+                    accountRepository.findByEmail(email).ifPresent(this::authenticate);
                 }
+            } catch (JwtException | IllegalArgumentException e) {
+                throw new BadTokenException();
             }
         }
         filterChain.doFilter(request, response);
+    }
+
+    private void authenticate(Account account) {
+        if (!account.getActive()) {
+            return;
+        }
+        SimpleGrantedAuthority authority = new SimpleGrantedAuthority(account.getRole().name());
+
+        UsernamePasswordAuthenticationToken authenticationToken
+                = new UsernamePasswordAuthenticationToken(
+                account,
+                null,
+                List.of(authority)
+        );
+        SecurityContextHolder.getContext().setAuthentication(authenticationToken);
     }
 }
