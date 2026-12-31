@@ -195,10 +195,4 @@ class TeacherServiceTest {
         assertEquals(List.of(dto1, dto2), result);
 
     }
-
-
-
-
-
-
 }
