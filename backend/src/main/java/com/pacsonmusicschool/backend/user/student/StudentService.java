@@ -121,7 +121,7 @@ public class StudentService {
 
 
     private Student findOwnedStudent(Long accountId, Long studentId) {
-        return studentRepository.findByIdAndAccountId(studentId, accountId)
+        return studentRepository.findByAccountIdAndId(accountId, studentId)
         .orElseThrow(() -> new NotFoundException(ErrorCode.STUDENT_NOT_FOUND, "Student not found or does not belong to this account"));
     }
 
