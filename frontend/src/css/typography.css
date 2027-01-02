@@ -25,3 +25,7 @@
    /* @apply font-sans; */
 
  }
+ a {
+  @apply hover:underline focus:underline decoration-2 underline-offset-2 cursor-pointer;
+
+ }

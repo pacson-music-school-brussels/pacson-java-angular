@@ -1,0 +1,31 @@
+<app-container>
+  @if(fakeAccount){
+    <header app-account-header [account]="fakeAccount"></header>
+    <section>
+      <!-- Profile -->
+      <app-accordion title="Profile">
+        <ul>
+          <li><b>Address:</b></li>
+          <li><b>Phone:</b></li>
+          <li><b>Email:</b></li>
+        </ul>
+        <button app-button type="button"><span>Edit Profile</span></button>
+      </app-accordion>
+         <!-- Calendar -->
+      <app-accordion title="Calendar">
+        <h1>Calendar</h1>
+      </app-accordion>
+        <!-- Calendar -->
+      <app-accordion title="Bookings">
+        <h1>Bookings</h1>
+      </app-accordion>
+        <!-- First Consultation Feed Back -->
+      <app-accordion title="First Consultation Feed Back">
+        <h1>feed backs</h1>
+      </app-accordion>
+    </section>
+  }
+  @else {
+    <p>Pas de bras pas de chocolat</p>
+  }
+</app-container>

@@ -1,0 +1,14 @@
+input:not([type='checkbox']){
+  @apply rounded bg-gray-50 border border-gray-200 w-full p-2;
+}
+
+.form-label {
+  @apply block text-sm;
+  &.required{
+    &::after{
+      content:"*";
+      color:var(--color-red-700);
+      padding-left:0.15rem;
+    }
+  }
+}

@@ -1,5 +1,17 @@
 # PacsonMusicSchool
 
+## Angular cli
+- ng g c features/user/student/student     # component
+- ng g s features/students/student          # service
+ng g guard core/auth/auth                 # guard
+ng g interceptor core/interceptors/auth   # interceptor
+ng g p shared/pipes/full-name             # pipe
+ng g d shared/directives/highlight        # directive
+ng g interface features/students/student  # interface
+ng g enum features/students/status        # enum
+ng g environments                         # environment files
+
+
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.1.
 
 ## Development server
@@ -27,7 +39,7 @@ ng generate --help
 ```
 
 ## Building
-
+cd 
 To build the project run:
 
 ```bash

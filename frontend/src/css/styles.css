@@ -3,6 +3,7 @@
 @import 'tailwindcss';
 @import './fonts.css';
 @import './typography.css';
+@import './form.css';
 
 @theme {
   --font-sans: "Poppins", "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,

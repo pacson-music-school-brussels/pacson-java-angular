@@ -18,7 +18,7 @@ interface MenuItem {
 export class FooterComponent {
   protected menu = menuConfig.footer;
   ngOnInit() {
-    console.log(this.menu);
+    // console.log(this.menu);
   }
   // TODO : put on utils
   getCurrentYear(): number {

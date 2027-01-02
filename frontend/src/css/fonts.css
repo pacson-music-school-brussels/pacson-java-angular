@@ -1,75 +1,75 @@
 /* Poppins */
 @font-face {
   font-family: "Poppins";
-  src: url("/fonts/poppins/Poppins-Thin.ttf") format("truetype");
+  src: url("/fonts/Poppins/Poppins-Thin.ttf") format("truetype");
   font-weight: 100;
   font-display: swap;
 }
 @font-face {
   font-family: "Poppins";
-  src: url("/fonts/poppins/Poppins-ExtraLight.ttf") format("truetype");
+  src: url("/fonts/Poppins/Poppins-ExtraLight.ttf") format("truetype");
   font-weight: 200;
   font-display: swap;
 }
 @font-face {
   font-family: "Poppins";
-  src: url("/fonts/poppins/Poppins-Light.ttf") format("truetype");
+  src: url("/fonts/Poppins/Poppins-Light.ttf") format("truetype");
   font-weight: 300;
   font-display: swap;
 }
 @font-face {
   font-family: "Poppins";
-  src: url("/fonts/poppins/Poppins-Regular.ttf") format("truetype");
+  src: url("/fonts/Poppins/Poppins-Regular.ttf") format("truetype");
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: "Poppins";
-  src: url("/fonts/poppins/Poppins-Medium.ttf") format("truetype");
+  src: url("/fonts/Poppins/Poppins-Medium.ttf") format("truetype");
   font-weight: 500;
   font-display: swap;
 }
 @font-face {
   font-family: "Poppins";
-  src: url("/fonts/poppins/Poppins-SemiBold.ttf") format("truetype");
+  src: url("/fonts/Poppins/Poppins-SemiBold.ttf") format("truetype");
   font-weight: 600;
   font-display: swap;
 }
 @font-face {
   font-family: "Poppins";
-  src: url("/fonts/poppins/Poppins-Bold.ttf") format("truetype");
+  src: url("/fonts/Poppins/Poppins-Bold.ttf") format("truetype");
   font-weight: 700;
   font-display: swap;
 }
 @font-face {
   font-family: "Poppins";
-  src: url("/fonts/poppins/Poppins-ExtraBold.ttf") format("truetype");
+  src: url("/fonts/Poppins/Poppins-ExtraBold.ttf") format("truetype");
   font-weight: 800;
   font-display: swap;
 }
 @font-face {
   font-family: "Poppins";
-  src: url("/fonts/poppins/Poppins-Black.ttf") format("truetype");
+  src: url("/fonts/Poppins/Poppins-Black.ttf") format("truetype");
   font-weight: 900;
   font-display: swap;
 }
 @font-face {
   font-family: "Poppins";
-  src: url("/fonts/poppins/Poppins-Italic.ttf") format("truetype");
+  src: url("/fonts/Poppins/Poppins-Italic.ttf") format("truetype");
   font-weight: 400;
   font-style: italic;
   font-display: swap;
 }
 @font-face {
   font-family: "Poppins";
-  src: url("/fonts/poppins/Poppins-SemiBoldItalic.ttf") format("truetype");
+  src: url("/fonts/Poppins/Poppins-SemiBoldItalic.ttf") format("truetype");
   font-weight: 600;
   font-style: italic;
   font-display: swap;
 }
 @font-face {
   font-family: "Poppins";
-  src: url("/fonts/poppins/Poppins-BoldItalic.ttf") format("truetype");
+  src: url("/fonts/Poppins/Poppins-BoldItalic.ttf") format("truetype");
   font-weight: 700;
   font-style: italic;
   font-display: swap;
@@ -77,13 +77,13 @@
 /* PlayFair */
 @font-face {
   font-family: "PlayFair";
-  src: url("/fonts/Playfair_Display,Poppins/Playfair_Display/PlayfairDisplay-VariableFont_wght.ttf") format("truetype");
+  src: url("/fonts/Playfair_Display/PlayfairDisplay-VariableFont_wght.ttf") format("truetype");
   font-weight: 400 900;
   font-display: swap;
 }
 @font-face {
   font-family: "PlayFair";
-  src: url("/fonts/Playfair_Display,Poppins/Playfair_Display/PlayfairDisplay-Italic-VariableFont_wght.ttf") format("truetype");
+  src: url("/fonts/Playfair_Display/PlayfairDisplay-Italic-VariableFont_wght.ttf") format("truetype");
   font-weight: 400 900;
   font-style: italic;
   font-display: swap;

@@ -1,0 +1,1 @@
+export type MsgType = 'SUCCESS' | 'ERROR' | 'WARNING' | 'INFO';

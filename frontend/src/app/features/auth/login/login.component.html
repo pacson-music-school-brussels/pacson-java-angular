@@ -1,0 +1,27 @@
+<app-container>
+  <section class="loggin flex flex-col">
+    <header class="text-center">
+      <h2>Log in</h2>
+    </header>
+    <!-- form -->
+    <form [formGroup]="loginForm" class="flex flex-col mt-8" (ngSubmit)="login()">
+      
+      <label class="mb-4">
+        <span class="form-label required">Email</span>
+        <input autocomplete="email" name="email" type="email" formControlName="email" />
+      </label>
+       <!-- Password -->
+       <div app-password class="mb-6" [control]="loginForm.controls.password">
+        <p class="text-xs mt-1 text-gray-600 font-light"> 8 characters min</p>
+       </div>
+
+       <p app-alert type="ERROR" message="Test alert component" class="mb-8"></p>
+      <button app-button type="submit">Go!</button>
+     
+    </form>
+    <!-- !form -->
+    <footer class="text-center mt-4">
+      <a routerLink="/auth/register" class="text-center font-serif underline">Create an account</a>
+    </footer>
+  </section>
+</app-container>

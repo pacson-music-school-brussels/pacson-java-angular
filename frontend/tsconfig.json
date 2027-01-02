@@ -15,10 +15,12 @@
     "module": "preserve",
     "resolveJsonModule":true,
     "paths": { 
+      "@assets/*": ["./public/assets/*"],
       "@css/*": ["./src/css/*"],
       "@core/*":     ["./src/app/core/*"],
       "@shared/*":   ["./src/app/shared/*"],
-      "@features/*": ["./src/app/features/*"]
+      "@features/*": ["./src/app/features/*"],
+      "@env/*":      ["./src/environments/*"]
   }
   },
   "angularCompilerOptions": {

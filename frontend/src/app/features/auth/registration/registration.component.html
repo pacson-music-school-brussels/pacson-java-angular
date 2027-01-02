@@ -1,0 +1,65 @@
+<app-container>
+  <section class="loggin flex flex-col">
+    <header class="text-center">
+      <h2>Create your account</h2>
+    </header>
+    <!-- form -->
+    <form [formGroup]="registerForm" class="flex flex-col mt-8" (ngSubmit)="register()">
+      <!-- First name -->
+      <div class="relative mb-6">
+        <label>
+          <span class="form-label required">First name</span>
+          <input type="text" autocomplete="given-name" formControlName="firstName" />
+        </label>
+        @if (registerForm.controls.firstName.touched && registerForm.controls.firstName.invalid) {
+        <span class="text-xs text-red-700 absolute right-0 -bottom-5">First name invalid</span>
+        }
+      </div>
+
+      <!-- Last name -->
+      <div class="relative mb-6">
+        <label>
+          <span class="form-label required">Last name</span>
+          <input type="text" autocomplete="family-name" formControlName="lastName" />
+        </label>
+        @if (registerForm.controls.lastName.touched && registerForm.controls.lastName.invalid) {
+        <span class="text-xs text-red-700 absolute right-0 -bottom-5">Last name invalid</span>
+        }
+      </div>
+      <!-- Email -->
+      <div class="relative mb-6">
+        <label>
+          <span class="form-label required">Email</span>
+          <input type="email" autocomplete="email" formControlName="email" />
+        </label>
+        @if (registerForm.controls.email.touched && registerForm.controls.email.invalid) {
+        <span class="text-xs text-red-700 absolute right-0 -bottom-5">Email invalid</span>
+        }
+      </div>
+      <!-- Telephone -->
+      <div class="relative mb-6">
+        <label>
+          <span class="form-label required">Telephone</span>
+          <input type="tel" autocomplete="tel" formControlName="telephone" />
+        </label>
+        @if (registerForm.controls.telephone.touched && registerForm.controls.telephone.invalid) {
+        <span class="text-xs text-red-700 absolute right-0 -bottom-5">Telephone invalid</span>
+        }
+      </div>
+      <!-- Password -->
+      <div app-password class="mb-6" [control]="registerForm.controls.password"></div>
+      <!-- Terms -->
+      <label class="mb-6 flex gap-1.5 w-fit">
+        <input type="checkbox" formControlName="privacyPolicyAcceptedAt" />
+        <span class="form-label required">I accept the terms and conditions</span>
+      </label>
+      <button app-button type="submit" class="m-auto">save</button>
+    </form>
+    <!-- !form -->
+    <footer class="text-center mt-4">
+      @if (error()) {
+        <p app-alert type="ERROR" [message]="error()"></p>
+      }
+    </footer>
+  </section>
+</app-container>

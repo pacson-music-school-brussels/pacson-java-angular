@@ -1,0 +1,17 @@
+<app-container>
+  <div>
+    <button app-button type="text" (click)="studentList().length ? hideStudents() : showStudents()">
+      <span>{{studentList().length ? 'Hide':'Show' }}&nbsp;all Students</span>
+    </button>
+    @if(studentList().length){
+    <ul class="mt-2">
+      @for(student of studentList(); track student.id){
+      <li>{{student.name}}</li>
+      }
+    </ul>
+
+    }
+
+  </div>
+
+</app-container>
